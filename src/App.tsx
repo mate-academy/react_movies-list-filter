@@ -1,9 +1,20 @@
-import React from 'react';
+import { useState } from 'react';
 import './App.scss';
 import { MoviesList } from './components/MoviesList';
 import moviesFromServer from './api/movies.json';
 
 export const App: React.FC = () => {
+  const [query, setQuery] = useState('');
+
+  const normalizedText = query.trim().toLocaleLowerCase();
+
+  const includesQuery = (text: string) =>
+    text.toLocaleLowerCase().includes(normalizedText);
+
+  const visibleMovies = moviesFromServer.filter(
+    movie => includesQuery(movie.title) || includesQuery(movie.description),
+  );
+
   return (
     <div className="page">
       <div className="page-content">
@@ -16,16 +27,16 @@ export const App: React.FC = () => {
 
             <div className="control">
               <input
-                type="text"
                 id="search-query"
-                className="input"
-                placeholder="Type search word"
+                type="text"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
               />
             </div>
           </div>
         </div>
 
-        <MoviesList movies={moviesFromServer} />
+        <MoviesList movies={visibleMovies} />
       </div>
 
       <div className="sidebar">Sidebar goes here</div>
