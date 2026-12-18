@@ -4,16 +4,13 @@ import { MoviesList } from './components/MoviesList';
 import moviesFromServer from './api/movies.json';
 
 export const App: React.FC = () => {
-  const [searchedMovie, setSearchedMovie] = useState('');
+  const [query, setQuery] = useState('');
+  const normalized = query.toLocaleLowerCase().trim();
 
-  const filteredMovies = moviesFromServer.filter(movie => {
+  const visibleMovies = moviesFromServer.filter(movie => {
     return (
-      movie.title
-        .toLocaleLowerCase()
-        .includes(searchedMovie.toLowerCase().trim()) ||
-      movie.description
-        .toLocaleLowerCase()
-        .includes(searchedMovie.toLowerCase().trim())
+      movie.title.toLocaleLowerCase().includes(normalized) ||
+      movie.description.toLocaleLowerCase().includes(normalized)
     );
   });
 
@@ -31,16 +28,16 @@ export const App: React.FC = () => {
               <input
                 type="text"
                 id="search-query"
-                value={searchedMovie}
+                value={query}
                 className="input"
                 placeholder="Type search word"
-                onChange={event => setSearchedMovie(event.target.value)}
+                onChange={event => setQuery(event.target.value)}
               />
             </div>
           </div>
         </div>
 
-        <MoviesList movies={filteredMovies} />
+        <MoviesList movies={visibleMovies} />
       </div>
 
       <div className="sidebar">Sidebar goes here</div>
